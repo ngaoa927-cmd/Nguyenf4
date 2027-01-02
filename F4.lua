@@ -1,18 +1,21 @@
 --========================================================
--- NGUYENF4 V5.1 | BLACK GLASS + LIVE DASHBOARD
--- UI / READ-ONLY CLIENT DISPLAY
+-- NGUYENF4 V5.1 | BLACK GLASS EDITION
+-- ROBLOX STUDIO | UI DASHBOARD
 --========================================================
 
 local Players = game:GetService("Players")
 local UIS = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local RunService = game:GetService("RunService")
-local Stats = game:GetService("Stats")
+local StatsService = game:GetService("Stats")
 
 local Player = Players.LocalPlayer
 local PlayerGui = Player:WaitForChild("PlayerGui")
 
--- CONFIG
+--========================================================
+-- CONFIGURATION
+--========================================================
+
 local LOGO_ID = "rbxassetid://YOUR_IMAGE_ID"
 
 local C = {
@@ -23,11 +26,23 @@ local C = {
     Gold = Color3.fromRGB(205, 174, 105),
     White = Color3.fromRGB(240, 240, 240),
     Gray = Color3.fromRGB(155, 155, 160),
-    Green = Color3.fromRGB(90, 190, 115)
+    Green = Color3.fromRGB(90, 190, 115),
+    Red = Color3.fromRGB(200, 55, 55)
 }
 
+--========================================================
+-- REMOVE OLD GUI
+--========================================================
+
 local old = PlayerGui:FindFirstChild("NGUYENF4_V5")
-if old then old:Destroy() end
+
+if old then
+    old:Destroy()
+end
+
+--========================================================
+-- SCREEN GUI
+--========================================================
 
 local Gui = Instance.new("ScreenGui")
 Gui.Name = "NGUYENF4_V5"
@@ -36,12 +51,15 @@ Gui.IgnoreGuiInset = true
 Gui.DisplayOrder = 20
 Gui.Parent = PlayerGui
 
--- HELPERS
+--========================================================
+-- HELPER FUNCTIONS
+--========================================================
 
 local function Corner(obj, radius)
     local c = Instance.new("UICorner")
     c.CornerRadius = UDim.new(0, radius)
     c.Parent = obj
+    return c
 end
 
 local function Stroke(obj, color, transparency)
@@ -50,13 +68,16 @@ local function Stroke(obj, color, transparency)
     s.Transparency = transparency or 0.5
     s.Thickness = 1
     s.Parent = obj
+    return s
 end
 
 local function New(class, parent, props)
     local obj = Instance.new(class)
+
     for k, v in pairs(props or {}) do
         obj[k] = v
     end
+
     obj.Parent = parent
     return obj
 end
@@ -86,24 +107,36 @@ local function MakeButton(parent, value, pos, size)
         Font = Enum.Font.GothamMedium,
         AutoButtonColor = false
     })
+
     Corner(b, 9)
 
     b.MouseEnter:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {
-            BackgroundColor3 = Color3.fromRGB(48, 45, 42)
-        }):Play()
+        TweenService:Create(
+            b,
+            TweenInfo.new(0.15),
+            {
+                BackgroundColor3 =
+                    Color3.fromRGB(48, 45, 42)
+            }
+        ):Play()
     end)
 
     b.MouseLeave:Connect(function()
-        TweenService:Create(b, TweenInfo.new(0.15), {
-            BackgroundColor3 = C.Card
-        }):Play()
+        TweenService:Create(
+            b,
+            TweenInfo.new(0.15),
+            {
+                BackgroundColor3 = C.Card
+            }
+        ):Play()
     end)
 
     return b
 end
 
--- FLOATING LOGO
+--========================================================
+-- FLOATING F4 LOGO
+--========================================================
 
 local LogoButton = New("ImageButton", Gui, {
     Name = "NGUYENF4_LOGO",
@@ -113,10 +146,13 @@ local LogoButton = New("ImageButton", Gui, {
     Image = LOGO_ID,
     ScaleType = Enum.ScaleType.Fit
 })
+
 Corner(LogoButton, 100)
 Stroke(LogoButton, C.Gold, 0.1)
 
--- DASHBOARD
+--========================================================
+-- MAIN DASHBOARD
+--========================================================
 
 local Main = New("Frame", Gui, {
     Name = "Dashboard",
@@ -127,6 +163,7 @@ local Main = New("Frame", Gui, {
     BackgroundTransparency = 0.08,
     Visible = false
 })
+
 Corner(Main, 17)
 Stroke(Main, C.Gold, 0.5)
 
@@ -135,16 +172,19 @@ New("UISizeConstraint", Main, {
     MaxSize = Vector2.new(1050, 680)
 })
 
+--========================================================
 -- SIDEBAR
+--========================================================
 
 local Sidebar = New("Frame", Main, {
     Size = UDim2.new(0.25, 0, 1, 0),
     BackgroundColor3 = C.Sidebar,
     BackgroundTransparency = 0.05
 })
+
 Corner(Sidebar, 16)
 
-New("ImageLabel", Sidebar, {
+local Logo = New("ImageLabel", Sidebar, {
     Size = UDim2.fromOffset(36, 36),
     Position = UDim2.fromOffset(12, 12),
     BackgroundTransparency = 1,
@@ -152,11 +192,23 @@ New("ImageLabel", Sidebar, {
     ScaleType = Enum.ScaleType.Fit
 })
 
-Text(Sidebar, "NGUYENF4", UDim2.new(1, -60, 0, 22),
-    UDim2.fromOffset(55, 12), 14, C.Gold)
+Text(
+    Sidebar,
+    "NGUYENF4",
+    UDim2.new(1, -60, 0, 22),
+    UDim2.fromOffset(55, 12),
+    14,
+    C.Gold
+)
 
-Text(Sidebar, "CONTROL CENTER", UDim2.new(1, -60, 0, 18),
-    UDim2.fromOffset(55, 32), 8, C.Gray)
+Text(
+    Sidebar,
+    "CONTROL CENTER",
+    UDim2.new(1, -60, 0, 18),
+    UDim2.fromOffset(55, 32),
+    8,
+    C.Gray
+)
 
 New("Frame", Sidebar, {
     Size = UDim2.new(1, -20, 0, 1),
@@ -180,26 +232,32 @@ local NavLayout = New("UIListLayout", NavScroll, {
     SortOrder = Enum.SortOrder.LayoutOrder
 })
 
+--========================================================
+-- NAVIGATION ITEMS
+--========================================================
+
 local navItems = {
-    {"鈱�", "Trang ch峄�"},
-    {"鈼�", "Discord"},
-    {"鈻�", "M谩y ch峄�"},
-    {"鈻�", "C峄璦 h脿ng"},
-    {"鈫�", "C脿y c岷"},
-    {"鈫�", "膼峄昳 m谩y ch峄� c脿y"},
-    {"鈼�", "Priority"},
-    {"猬�", "T峄� 膽峄檔g c岷 膽峄� 3000"},
-    {"鈿�", "Combat Settings"},
-    {"鈼�", "Gom qu谩i"},
-    {"鈿�", "Settings"},
-    {"鈸�", "Gi峄沬 thi峄噓"}
+    {"⌂", "Trang chủ"},
+    {"◎", "Discord"},
+    {"▣", "Máy chủ"},
+    {"▤", "Cửa hàng"},
+    {"↗", "Cày cấp"},
+    {"↻", "Đổi máy chủ cày"},
+    {"◆", "Priority"},
+    {"⬆", "Tự động cấp độ 3000"},
+    {"⚔", "Combat Settings"},
+    {"◉", "Gom quái"},
+    {"⚙", "Settings"},
+    {"ⓘ", "Giới thiệu"}
 }
 
 local Pages = {}
 local NavButtons = {}
 local Selected = nil
 
+--========================================================
 -- CONTENT AREA
+--========================================================
 
 local Content = New("Frame", Main, {
     Size = UDim2.new(0.75, -5, 1, -10),
@@ -207,17 +265,20 @@ local Content = New("Frame", Main, {
     BackgroundTransparency = 1
 })
 
+-- TOP BAR
 local TopBar = New("Frame", Content, {
     Size = UDim2.new(1, -10, 0, 48),
     BackgroundColor3 = C.Panel
 })
+
 Corner(TopBar, 12)
 
+-- SEARCH
 local Search = New("TextBox", TopBar, {
     Size = UDim2.new(0.65, -10, 0, 32),
     Position = UDim2.fromOffset(10, 8),
     BackgroundColor3 = C.Background,
-    PlaceholderText = "鈱�  T矛m ki岷縨...",
+    PlaceholderText = "⌕  Tìm kiếm...",
     PlaceholderColor3 = C.Gray,
     Text = "",
     TextColor3 = C.White,
@@ -225,17 +286,38 @@ local Search = New("TextBox", TopBar, {
     Font = Enum.Font.Gotham,
     ClearTextOnFocus = false
 })
+
 Corner(Search, 8)
 
-local HomeButton = MakeButton(TopBar, "鈱�",
-    UDim2.new(0.7, 0, 0, 8), UDim2.fromOffset(32, 32))
+-- HOME BUTTON
+local HomeButton = MakeButton(
+    TopBar,
+    "⌂",
+    UDim2.new(0.7, 0, 0, 8),
+    UDim2.fromOffset(32, 32)
+)
 
-local MinButton = MakeButton(TopBar, "鈥�",
-    UDim2.new(1, -82, 0, 8), UDim2.fromOffset(32, 32))
+-- MINIMIZE
+local MinButton = MakeButton(
+    TopBar,
+    "—",
+    UDim2.new(1, -82, 0, 8),
+    UDim2.fromOffset(32, 32)
+)
 
-local CloseButton = MakeButton(TopBar, "脳",
-    UDim2.new(1, -42, 0, 8), UDim2.fromOffset(32, 32))
+-- CLOSE
+local CloseButton = MakeButton(
+    TopBar,
+    "×",
+    UDim2.new(1, -42, 0, 8),
+    UDim2.fromOffset(32, 32)
+)
+
 CloseButton.TextColor3 = C.Gold
+
+--========================================================
+-- PAGE AREA
+--========================================================
 
 local PageArea = New("ScrollingFrame", Content, {
     Size = UDim2.new(1, -10, 1, -58),
@@ -252,7 +334,20 @@ local PageLayout = New("UIListLayout", PageArea, {
     SortOrder = Enum.SortOrder.LayoutOrder
 })
 
+PageLayout:GetPropertyChangedSignal(
+    "AbsoluteContentSize"
+):Connect(function()
+    PageArea.CanvasSize = UDim2.new(
+        0,
+        0,
+        0,
+        PageLayout.AbsoluteContentSize.Y + 15
+    )
+end)
+
+--========================================================
 -- PAGE SYSTEM
+--========================================================
 
 local function CreatePage(name)
     local p = New("Frame", PageArea, {
@@ -261,6 +356,7 @@ local function CreatePage(name)
         BackgroundTransparency = 1,
         Visible = false
     })
+
     Pages[name] = p
     return p
 end
@@ -274,11 +370,17 @@ local function ShowPage(name)
 
     for n, b in pairs(NavButtons) do
         b.BackgroundColor3 =
-            (n == name) and Color3.fromRGB(65, 61, 55) or C.Card
+            (n == name)
+            and Color3.fromRGB(65, 61, 55)
+            or C.Card
     end
 
     PageArea.CanvasPosition = Vector2.zero
 end
+
+--========================================================
+-- CARD SYSTEM
+--========================================================
 
 local function CreateCard(parent, title, description, y)
     local card = New("Frame", parent, {
@@ -286,47 +388,92 @@ local function CreateCard(parent, title, description, y)
         Position = UDim2.fromOffset(4, y),
         BackgroundColor3 = C.Panel
     })
+
     Corner(card, 9)
 
-    Text(card, title, UDim2.new(1, -65, 0, 25),
-        UDim2.fromOffset(12, 5), 12, C.White)
+    Text(
+        card,
+        title,
+        UDim2.new(1, -65, 0, 25),
+        UDim2.fromOffset(12, 5),
+        12,
+        C.White
+    )
 
-    Text(card, description, UDim2.new(1, -65, 0, 22),
-        UDim2.fromOffset(12, 30), 9, C.Gray)
+    Text(
+        card,
+        description,
+        UDim2.new(1, -65, 0, 22),
+        UDim2.fromOffset(12, 30),
+        9,
+        C.Gray
+    )
 
-    local switch = MakeButton(card, "OFF",
-        UDim2.new(1, -53, 0, 17), UDim2.fromOffset(42, 27))
+    local switch = MakeButton(
+        card,
+        "OFF",
+        UDim2.new(1, -53, 0, 17),
+        UDim2.fromOffset(42, 27)
+    )
+
     switch.TextSize = 9
     switch.TextColor3 = C.Gray
 
     local enabled = false
+
     switch.Activated:Connect(function()
         enabled = not enabled
+
         switch.Text = enabled and "ON" or "OFF"
-        switch.TextColor3 = enabled and C.Gold or C.Gray
-        switch.BackgroundColor3 = enabled
-            and Color3.fromRGB(65, 55, 38) or C.Card
+
+        switch.TextColor3 =
+            enabled and C.Gold or C.Gray
+
+        switch.BackgroundColor3 =
+            enabled
+            and Color3.fromRGB(65, 55, 38)
+            or C.Card
     end)
 
     return card
 end
+--========================================================
+-- NGUYENF4 V5.1
+-- PART 2/3 | PLAYER DASHBOARD
+--========================================================
 
--- HOME PAGE: LIVE CHARACTER DASHBOARD
+--========================================================
+-- HOME PAGE
+--========================================================
 
-local Home = CreatePage("Trang ch峄�")
-Home.Size = UDim2.new(1, -5, 0, 1050)
+local Home = CreatePage("Trang chủ")
 
-Text(Home, "WELCOME TO NGUYENF4",
-    UDim2.new(1, -15, 0, 35), UDim2.fromOffset(5, 5), 19, C.Gold)
+Home.Size = UDim2.new(1, -5, 0, 720)
+
+-- HOME TITLE
+Text(
+    Home,
+    "WELCOME TO NGUYENF4",
+    UDim2.new(1, -15, 0, 38),
+    UDim2.fromOffset(5, 5),
+    19,
+    C.Gold
+)
+
+--========================================================
+-- PROFILE CARD
+--========================================================
 
 local Profile = New("Frame", Home, {
     Size = UDim2.new(1, -10, 0, 115),
-    Position = UDim2.fromOffset(5, 45),
+    Position = UDim2.fromOffset(5, 50),
     BackgroundColor3 = C.Panel
 })
-Corner(Profile, 12)
-Stroke(Profile, C.Gold, 0.75)
 
+Corner(Profile, 12)
+Stroke(Profile, C.Gold, 0.7)
+
+-- AVATAR
 local Avatar = New("ImageLabel", Profile, {
     Size = UDim2.fromOffset(75, 75),
     Position = UDim2.fromOffset(15, 20),
@@ -334,412 +481,678 @@ local Avatar = New("ImageLabel", Profile, {
     Image = "",
     ScaleType = Enum.ScaleType.Crop
 })
-Corner(Avatar, 100)
 
+Corner(Avatar, 100)
+Stroke(Avatar, C.Gold, 0.1)
+
+-- LOAD AVATAR
 task.spawn(function()
-    local ok, image = pcall(function()
+    local success, image = pcall(function()
         return Players:GetUserThumbnailAsync(
             Player.UserId,
             Enum.ThumbnailType.HeadShot,
             Enum.ThumbnailSize.Size150x150
         )
     end)
-    if ok then Avatar.Image = image end
+
+    if success then
+        Avatar.Image = image
+    end
 end)
 
-local PlayerName = Text(Profile, Player.DisplayName,
-    UDim2.new(1, -110, 0, 28), UDim2.fromOffset(105, 20), 17, C.Gold)
+-- PLAYER NAME
+Text(
+    Profile,
+    Player.DisplayName,
+    UDim2.new(1, -110, 0, 28),
+    UDim2.fromOffset(105, 25),
+    18,
+    C.Gold
+)
 
-local Username = Text(Profile, "@" .. Player.Name,
-    UDim2.new(1, -110, 0, 20), UDim2.fromOffset(105, 48), 10, C.Gray)
+Text(
+    Profile,
+    "@" .. Player.Name,
+    UDim2.new(1, -110, 0, 22),
+    UDim2.fromOffset(105, 53),
+    11,
+    C.Gray
+)
 
-Text(Profile, "鈼� ONLINE",
-    UDim2.new(1, -110, 0, 20), UDim2.fromOffset(105, 75), 10, C.Green)
+Text(
+    Profile,
+    "Account age: " .. tostring(Player.AccountAge) .. " days",
+    UDim2.new(1, -110, 0, 20),
+    UDim2.fromOffset(105, 77),
+    9,
+    C.Gray
+)
 
-local SeaIds = {
-    [2753915549] = "SEA 1",
-    [4442272183] = "SEA 2",
-    [7449423635] = "SEA 3"
-}
-local SeaName = SeaIds[game.PlaceId] or "UNKNOWN PLACE"
+--========================================================
+-- INFORMATION TITLE
+--========================================================
 
-local function FindValue(path)
-    local current = Player
-    for _, name in ipairs(path) do
-        if not current then return nil end
-        current = current:FindFirstChild(name)
+Text(
+    Home,
+    "PLAYER INFORMATION",
+    UDim2.new(1, -15, 0, 30),
+    UDim2.fromOffset(5, 175),
+    12,
+    C.Gold
+)
+
+--========================================================
+-- DATA FUNCTIONS
+--========================================================
+
+local function FindValue(root, names)
+    if not root then
+        return nil
     end
-    if current and current:IsA("ValueBase") then
-        return current.Value
+
+    for _, name in ipairs(names) do
+        local obj = root:FindFirstChild(name, true)
+
+        if obj then
+            if obj:IsA("ValueBase") then
+                return obj.Value
+            end
+
+            return obj.Name
+        end
     end
+
     return nil
 end
 
-local function GetData(paths, fallback)
-    for _, path in ipairs(paths) do
-        local value = FindValue(path)
-        if value ~= nil then return tostring(value) end
+local function DisplayValue(value)
+    if value == nil then
+        return "N/A"
     end
-    return fallback or "N/A"
+
+    return tostring(value)
 end
 
-local function GetNumber(paths)
-    return tonumber(GetData(paths, "0")) or 0
+local function GetData()
+    return Player:FindFirstChild("Data")
+        or Player:FindFirstChild("leaderstats")
 end
 
-local function FormatNumber(number)
-    local formatted = tostring(math.floor(tonumber(number) or 0))
-    local result = formatted
-    while true do
-        local replaced
-        result, replaced = string.gsub(result, "^(-?%d+)(%d%d%d)", "%1,%2")
-        if replaced == 0 then break end
+--========================================================
+-- SEA DETECTION
+--========================================================
+
+local function GetSea()
+    local placeId = game.PlaceId
+
+    if placeId == 2753915549 then
+        return "SEA 1"
+
+    elseif placeId == 4442272183 then
+        return "SEA 2"
+
+    elseif placeId == 7449423635 then
+        return "SEA 3"
     end
-    return result
+
+    return "UNKNOWN"
 end
 
-local function SectionTitle(title, y)
-    Text(Home, title, UDim2.new(1, -15, 0, 27),
-        UDim2.fromOffset(5, y), 12, C.Gold)
+--========================================================
+-- CHARACTER INFORMATION
+--========================================================
+
+local function GetHealth()
+    local character = Player.Character
+
+    if not character then
+        return "N/A"
+    end
+
+    local humanoid =
+        character:FindFirstChildOfClass("Humanoid")
+
+    if not humanoid then
+        return "N/A"
+    end
+
+    return math.floor(humanoid.Health)
+        .. " / "
+        .. math.floor(humanoid.MaxHealth)
 end
 
-local function DashboardCard(title, default, x, y, width)
-    local card = New("Frame", Home, {
-        Size = UDim2.new(width or 0.31, -3, 0, 65),
-        Position = UDim2.new(x, 0, 0, y),
-        BackgroundColor3 = C.Panel
-    })
-    Corner(card, 10)
-    Stroke(card, C.Gold, 0.9)
+local function GetEnergy()
+    local data = GetData()
 
-    Text(card, title, UDim2.new(1, -12, 0, 20),
-        UDim2.fromOffset(8, 5), 9, C.Gray)
-
-    return Text(card, default or "N/A",
-        UDim2.new(1, -12, 0, 28), UDim2.fromOffset(8, 29), 15, C.Gold)
-end
-
--- PLAYER INFORMATION
-
-SectionTitle("PLAYER INFORMATION", 170)
-local Level = DashboardCard("LEVEL", "N/A", 0, 205)
-local Beli = DashboardCard("BELI", "N/A", 0.345, 205)
-local Fragments = DashboardCard("FRAGMENTS", "N/A", 0.69, 205)
-local Bounty = DashboardCard("BOUNTY / HONOR", "N/A", 0, 280)
-local Race = DashboardCard("RACE", "N/A", 0.345, 280)
-local AccountAge = DashboardCard("ACCOUNT AGE", "N/A", 0.69, 280)
-
--- CHARACTER STATUS
-
-SectionTitle("CHARACTER STATUS", 355)
-local HP = DashboardCard("HEALTH", "N/A", 0, 390)
-local Energy = DashboardCard("ENERGY", "N/A", 0.345, 390)
-local Sea = DashboardCard("CURRENT SEA", SeaName, 0.69, 390)
-
--- PLAYER STATS
-
-SectionTitle("PLAYER STATS", 465)
-local Melee = DashboardCard("MELEE", "N/A", 0, 500)
-local Defense = DashboardCard("DEFENSE", "N/A", 0.345, 500)
-local SwordStat = DashboardCard("SWORD", "N/A", 0.69, 500)
-local GunStat = DashboardCard("GUN", "N/A", 0, 575)
-local FruitStat = DashboardCard("BLOX FRUIT", "N/A", 0.345, 575)
-local Points = DashboardCard("UNSPENT POINTS", "N/A", 0.69, 575)
-
--- EQUIPMENT
-
-SectionTitle("EQUIPMENT INFORMATION", 650)
-
-local Equipment = New("Frame", Home, {
-    Size = UDim2.new(1, -10, 0, 150),
-    Position = UDim2.fromOffset(5, 685),
-    BackgroundColor3 = C.Panel
-})
-Corner(Equipment, 10)
-
-local EquipmentRows = {}
-local EquipmentNames = {
-    "FRUIT", "FIGHTING STYLE", "SWORD", "GUN", "ACCESSORY"
-}
-
-for index, name in ipairs(EquipmentNames) do
-    EquipmentRows[name] = Text(
-        Equipment,
-        name .. ": N/A",
-        UDim2.new(1, -20, 0, 24),
-        UDim2.fromOffset(12, 5 + (index - 1) * 28),
-        10,
-        C.White
+    return DisplayValue(
+        FindValue(data, {"Energy", "Stamina"})
     )
 end
 
-local function GetTools()
-    local tools = {}
-    local backpack = Player:FindFirstChildOfClass("Backpack")
-
-    if backpack then
-        for _, item in ipairs(backpack:GetChildren()) do
-            if item:IsA("Tool") then
-                table.insert(tools, item.Name)
-            end
-        end
-    end
-
-    if Player.Character then
-        for _, item in ipairs(Player.Character:GetChildren()) do
-            if item:IsA("Tool") then
-                table.insert(tools, item.Name)
-            end
-        end
-    end
-    return tools
-end
-
-local function GetEquipment()
-    local result = {
-        ["FRUIT"] = "N/A",
-        ["FIGHTING STYLE"] = "N/A",
-        ["SWORD"] = "N/A",
-        ["GUN"] = "N/A",
-        ["ACCESSORY"] = "N/A"
-    }
-
-    for _, tool in ipairs(GetTools()) do
-        local lower = string.lower(tool)
-
-        if string.find(lower, "fruit") then
-            result["FRUIT"] = tool
-        elseif string.find(lower, "style")
-            or string.find(lower, "karate")
-            or string.find(lower, "claw")
-            or string.find(lower, "kung fu") then
-            result["FIGHTING STYLE"] = tool
-        elseif string.find(lower, "sword")
-            or string.find(lower, "blade")
-            or string.find(lower, "katana") then
-            result["SWORD"] = tool
-        elseif string.find(lower, "gun")
-            or string.find(lower, "rifle")
-            or string.find(lower, "musket") then
-            result["GUN"] = tool
-        end
-    end
-
+local function GetWeapon()
     local character = Player.Character
-    if character then
-        local accessory = character:FindFirstChildOfClass("Accessory")
-        if accessory then
-            result["ACCESSORY"] = accessory.Name
+
+    if not character then
+        return "None"
+    end
+
+    for _, item in ipairs(character:GetChildren()) do
+        if item:IsA("Tool") then
+            return item.Name
         end
     end
 
-    return result
+    return "None"
 end
 
--- PERFORMANCE
+local function GetAccessory()
+    local character = Player.Character
 
-SectionTitle("PERFORMANCE MONITOR", 850)
-local Ping = DashboardCard("PING", "-- ms", 0, 885)
-local FPS = DashboardCard("FPS", "--", 0.345, 885)
-local Status = DashboardCard("STATUS", "RUNNING", 0.69, 885)
+    if not character then
+        return "None"
+    end
 
-local frameCount = 0
+    for _, item in ipairs(character:GetChildren()) do
+        if item:IsA("Accessory") then
+            return item.Name
+        end
+    end
+
+    return "None"
+end
+
+--========================================================
+-- STAT INFORMATION
+--========================================================
+
+local function GetStat(statName)
+    local data = GetData()
+
+    local stats = data and data:FindFirstChild("Stats")
+
+    if stats then
+        local stat = stats:FindFirstChild(statName)
+
+        if stat and stat:IsA("ValueBase") then
+            return stat.Value
+        end
+    end
+
+    return FindValue(data, {statName})
+end
+
+--========================================================
+-- INFORMATION CARD SYSTEM
+--========================================================
+
+local InfoLabels = {}
+
+local function InfoCard(title, key, x, y)
+    local card = New("Frame", Home, {
+        Size = UDim2.new(0.48, -3, 0, 65),
+        Position = UDim2.new(x, 0, 0, y),
+        BackgroundColor3 = C.Panel
+    })
+
+    Corner(card, 9)
+    Stroke(card, C.Gold, 0.85)
+
+    Text(
+        card,
+        title,
+        UDim2.new(1, -12, 0, 22),
+        UDim2.fromOffset(8, 5),
+        9,
+        C.Gray
+    )
+
+    local valueLabel = Text(
+        card,
+        "--",
+        UDim2.new(1, -12, 0, 27),
+        UDim2.fromOffset(8, 29),
+        14,
+        C.Gold
+    )
+
+    valueLabel.TextTruncate = Enum.TextTruncate.AtEnd
+
+    InfoLabels[key] = valueLabel
+
+    return valueLabel
+end
+
+--========================================================
+-- PLAYER CARDS
+--========================================================
+
+InfoCard("LEVEL", "Level", 0, 215)
+InfoCard("SEA", "Sea", 0.51, 215)
+
+InfoCard("BELI", "Beli", 0, 287)
+InfoCard("FRAGMENTS", "Fragments", 0.51, 287)
+
+InfoCard("BOUNTY / HONOR", "Bounty", 0, 359)
+InfoCard("RACE", "Race", 0.51, 359)
+
+InfoCard("HEALTH", "HP", 0, 431)
+InfoCard("ENERGY", "Energy", 0.51, 431)
+
+InfoCard("PING", "Ping", 0, 503)
+InfoCard("FPS", "FPS", 0.51, 503)
+
+InfoCard("EQUIPPED WEAPON", "Weapon", 0, 575)
+InfoCard("ACCESSORY", "Accessory", 0.51, 575)
+
+--========================================================
+-- CHARACTER STAT SECTION
+--========================================================
+
+Text(
+    Home,
+    "CHARACTER STATS",
+    UDim2.new(1, -15, 0, 30),
+    UDim2.fromOffset(5, 655),
+    12,
+    C.Gold
+)
+
+InfoCard("MELEE", "Melee", 0, 690)
+InfoCard("DEFENSE", "Defense", 0.51, 690)
+
+InfoCard("SWORD", "Sword", 0, 762)
+InfoCard("GUN", "Gun", 0.51, 762)
+
+InfoCard("FRUIT", "Fruit", 0, 834)
+
+Home.Size = UDim2.new(1, -5, 0, 920)
+
+--========================================================
+-- PING
+--========================================================
+
+local function GetPing()
+    local success, result = pcall(function()
+        return StatsService.Network
+            .ServerStatsItem["Data Ping"]
+            :GetValueString()
+    end)
+
+    if success then
+        return result
+    end
+
+    return "N/A"
+end
+
+--========================================================
+-- FPS COUNTER
+--========================================================
+
+local frames = 0
 local lastUpdate = os.clock()
 local currentFPS = 0
 
-RunService.RenderStepped:Connect(function()
-    frameCount = frameCount + 1
-    local now = os.clock()
+local FPSConnection
 
-    if now - lastUpdate >= 1 then
-        currentFPS = frameCount
-        frameCount = 0
+FPSConnection = RunService.RenderStepped:Connect(function()
+    frames = frames + 1
+
+    local now = os.clock()
+    local elapsed = now - lastUpdate
+
+    if elapsed >= 1 then
+        currentFPS = math.floor(frames / elapsed)
+
+        frames = 0
         lastUpdate = now
     end
 end)
 
-local function GetPing()
-    local ok, result = pcall(function()
-        return Stats.Network.ServerStatsItem["Data Ping"]:GetValueString()
-    end)
-    if ok and result then return tostring(result) end
-    return "N/A"
+--========================================================
+-- UPDATE PLAYER INFORMATION
+--========================================================
+
+local function UpdatePlayerInfo()
+    local data = GetData()
+
+    InfoLabels.Level.Text = DisplayValue(
+        FindValue(data, {"Level"})
+    )
+
+    InfoLabels.Sea.Text = GetSea()
+
+    InfoLabels.Beli.Text = DisplayValue(
+        FindValue(data, {"Beli"})
+    )
+
+    InfoLabels.Fragments.Text = DisplayValue(
+        FindValue(data, {"Fragments"})
+    )
+
+    InfoLabels.Bounty.Text = DisplayValue(
+        FindValue(data, {"Bounty", "Honor"})
+    )
+
+    InfoLabels.Race.Text = DisplayValue(
+        FindValue(data, {"Race"})
+    )
+
+    InfoLabels.HP.Text = GetHealth()
+
+    InfoLabels.Energy.Text = GetEnergy()
+
+    InfoLabels.Weapon.Text = GetWeapon()
+
+    InfoLabels.Accessory.Text = GetAccessory()
+
+    InfoLabels.Melee.Text = DisplayValue(
+        GetStat("Melee")
+    )
+
+    InfoLabels.Defense.Text = DisplayValue(
+        GetStat("Defense")
+    )
+
+    InfoLabels.Sword.Text = DisplayValue(
+        GetStat("Sword")
+    )
+
+    InfoLabels.Gun.Text = DisplayValue(
+        GetStat("Gun")
+    )
+
+    InfoLabels.Fruit.Text = DisplayValue(
+        GetStat("Demon Fruit")
+    )
+
+    InfoLabels.Ping.Text = GetPing()
+
+    InfoLabels.FPS.Text = tostring(currentFPS)
 end
 
-local function UpdateDashboard()
-    PlayerName.Text = Player.DisplayName
-    Username.Text = "@" .. Player.Name
-    AccountAge.Text = tostring(Player.AccountAge) .. " DAYS"
-
-    Level.Text = GetData({
-        {"Data", "Level"},
-        {"leaderstats", "Level"}
-    })
-
-    Beli.Text = FormatNumber(GetNumber({
-        {"Data", "Beli"},
-        {"leaderstats", "Beli"}
-    }))
-
-    Fragments.Text = FormatNumber(GetNumber({
-        {"Data", "Fragments"},
-        {"leaderstats", "Fragments"}
-    }))
-
-    Bounty.Text = FormatNumber(GetNumber({
-        {"leaderstats", "Bounty"},
-        {"leaderstats", "Honor"},
-        {"Data", "Bounty"}
-    }))
-
-    Race.Text = GetData({{"Data", "Race"}})
-
-    local character = Player.Character
-    local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-
-    if humanoid then
-        HP.Text = string.format(
-            "%d / %d",
-            math.floor(humanoid.Health),
-            math.floor(humanoid.MaxHealth)
-        )
-    else
-        HP.Text = "N/A"
-    end
-
-    Energy.Text = GetData({{"Data", "Energy"}})
-    Sea.Text = SeaName
-
-    Melee.Text = GetData({{"Data", "Melee"}})
-    Defense.Text = GetData({{"Data", "Defense"}})
-    SwordStat.Text = GetData({{"Data", "Sword"}})
-    GunStat.Text = GetData({{"Data", "Gun"}})
-    FruitStat.Text = GetData({
-        {"Data", "Demon Fruit"},
-        {"Data", "Blox Fruit"}
-    })
-    Points.Text = GetData({{"Data", "Points"}})
-
-    local equipment = GetEquipment()
-    for name, value in pairs(equipment) do
-        EquipmentRows[name].Text = name .. ": " .. value
-    end
-
-    Ping.Text = GetPing()
-    FPS.Text = tostring(currentFPS)
-    Status.Text = "RUNNING"
-end
+--========================================================
+-- AUTO UPDATE
+--========================================================
 
 task.spawn(function()
     while Gui.Parent do
-        pcall(UpdateDashboard)
+        UpdatePlayerInfo()
         task.wait(1)
     end
 end)
 
--- OTHER PAGES
+--========================================================
+-- CHARACTER RESPAWN UPDATE
+--========================================================
 
+Player.CharacterAdded:Connect(function()
+    task.wait(1)
+    UpdatePlayerInfo()
+end)
+
+--========================================================
+-- HOME PAGE COMPLETE
+--========================================================
+--========================================================
+-- END OF PART 1
+-- PART 2 WILL ADD PLAYER DASHBOARD
+--========================================================
+--========================================================
+-- NGUYENF4 V5.1 | BLACK GLASS EDITION
+-- PART 3/3 - NAVIGATION & FINAL
+--========================================================
+
+-- PAGE DESCRIPTIONS
 local descriptions = {
     ["Discord"] = {
-        {"Community", "NGUYENF4 community information"},
-        {"Discord Invite", "Community link placeholder"}
+        "Discord",
+        "Khu vực thông tin cộng đồng.",
+        "Bạn có thể thêm liên kết Discord chính thức tại đây."
     },
-    ["M谩y ch峄�"] = {
-        {"Server Information", "Server overview"},
-        {"Server Status", "Status display placeholder"},
-        {"Server Priority", "Server preference"}
+
+    ["Máy chủ"] = {
+        "Máy chủ",
+        "Thông tin máy chủ hiện tại.",
+        "Các thông tin chưa khả dụng sẽ hiển thị N/A."
     },
-    ["C峄璦 h脿ng"] = {
-        {"Fighting Style", "Fighting style section"},
-        {"Ki岷縨", "Sword section"},
-        {"S煤ng", "Gun section"},
-        {"V岷璽 ph岷﹎", "Items section"}
+
+    ["Cửa hàng"] = {
+        "Cửa hàng",
+        "Khu vực giới thiệu vật phẩm.",
+        "Chỉ hiển thị thông tin, không tự động giao dịch."
     },
-    ["C脿y c岷"] = {
-        {"Level Settings", "Level configuration"},
-        {"Quest Settings", "Quest configuration"},
-        {"Farm Settings", "Farm configuration"}
+
+    ["Cày cấp"] = {
+        "Cày cấp",
+        "Khu vực thiết lập mục tiêu luyện cấp.",
+        "Các nút hiện tại chỉ là giao diện minh họa."
     },
-    ["膼峄昳 m谩y ch峄� c脿y"] = {
-        {"Server Selection", "Server selection settings"},
-        {"Server Preference", "Preferred server"}
+
+    ["Đổi máy chủ cày"] = {
+        "Đổi máy chủ",
+        "Thông tin lựa chọn máy chủ.",
+        "Bạn có thể tự đổi máy chủ bằng chức năng Roblox."
     },
+
     ["Priority"] = {
-        {"Priority Mode", "Priority configuration"},
-        {"Task Priority", "Task preference"}
+        "Priority",
+        "Thiết lập thứ tự ưu tiên.",
+        "Các tùy chọn hiện tại chỉ là giao diện."
     },
-    ["T峄� 膽峄檔g c岷 膽峄� 3000"] = {
-        {"Level 3000", "Level configuration"},
-        {"Progress Display", "Progress placeholder"}
+
+    ["Tự động cấp độ 3000"] = {
+        "Auto Level 3000",
+        "Khu vực tùy chọn luyện cấp.",
+        "Chưa tích hợp chức năng tự động."
     },
+
     ["Combat Settings"] = {
-        {"Combat Interface", "Combat settings display"},
-        {"Skill Settings", "Skill configuration"},
-        {"Weapon Settings", "Weapon preferences"}
+        "Combat Settings",
+        "Khu vực cài đặt giao diện chiến đấu.",
+        "Các nút chỉ dùng để minh họa giao diện."
     },
-    ["Gom qu谩i"] = {
-        {"Grouping Settings", "Grouping configuration"},
-        {"Position Settings", "Position display"}
+
+    ["Gom quái"] = {
+        "Gom quái",
+        "Khu vực tùy chọn hiển thị.",
+        "Chưa tích hợp thao tác tự động trong trò chơi."
     },
+
     ["Settings"] = {
-        {"FPS BOOST", "Graphics preference display"},
-        {"Interface Effects", "UI effects"},
-        {"Dark Theme", "Dashboard theme"},
-        {"Show Notifications", "Notification preference"}
+        "Settings",
+        "Cài đặt NGUYENF4.",
+        "Tùy chỉnh giao diện và trải nghiệm sử dụng."
     },
-    ["Gi峄沬 thi峄噓"] = {
-        {"NGUYENF4", "Created by Nguyen"},
-        {"Version", "V5.1 Black Glass Dashboard"},
-        {"Design", "Black and Gold"}
+
+    ["Giới thiệu"] = {
+        "About NGUYENF4",
+        "NGUYENF4 V5.1 BLACK GLASS EDITION",
+        "Created for a clean and modern UI experience."
     }
 }
 
-for _, item in ipairs(navItems) do
-    local icon = item[1]
-    local name = item[2]
-    local b = MakeButton(
+-- NAVIGATION BUTTONS
+local NavButtons = {}
+
+for _, name in ipairs(navItems) do
+
+    local Button = MakeButton(
         NavScroll,
-        icon .. "   " .. name,
-        UDim2.new(),
-        UDim2.new(1, -8, 0, 35)
+        name,
+        UDim2.new(1, -10, 0, 38)
     )
 
-    b.TextXAlignment = Enum.TextXAlignment.Left
-    b.TextSize = 10
-    b.TextColor3 = C.White
-    b.LayoutOrder = #navItems
-    NavButtons[name] = b
+    table.insert(NavButtons, {
+        Name = name,
+        Button = Button
+    })
 
-    -- Trang ch峄� 膽茫 膽瓢峄 t岷 峄� tr锚n, kh么ng t岷 tr霉ng l岷 n峄痑.
-    if name ~= "Trang ch峄�" then
-        local page = CreatePage(name)
-
-        Text(page, string.upper(name),
-            UDim2.new(1, -15, 0, 35),
-            UDim2.fromOffset(5, 5), 18, C.Gold)
-
-        local entries = descriptions[name] or {}
-        local y = 48
-
-        for _, entry in ipairs(entries) do
-            CreateCard(page, entry[1], entry[2], y)
-            y = y + 75
+    Button.Activated:Connect(function()
+        if name == "Trang chủ" then
+            ShowPage("Trang chủ")
+            return
         end
 
-        page.Size = UDim2.new(1, -5, 0, math.max(500, y + 20))
-    end
+        if not Pages[name] then
+            local Page = CreatePage(name)
+            local info = descriptions[name]
 
-    b.Activated:Connect(function()
+            local title = info and info[1] or name
+            local desc1 = info and info[2] or "Thông tin chức năng."
+            local desc2 = info and info[3] or "Đang chờ cập nhật."
+
+            CreateCard(
+                Page,
+                title,
+                desc1,
+                1
+            )
+
+            CreateCard(
+                Page,
+                "Thông tin",
+                desc2,
+                2
+            )
+
+            Page.CanvasSize = UDim2.new(0, 0, 0, 300)
+        end
+
         ShowPage(name)
     end)
 end
 
-NavScroll.CanvasSize = UDim2.new(
-    0, 0, 0, NavLayout.AbsoluteContentSize.Y + 10
-)
+-- NAVIGATION SCROLL SIZE
+task.defer(function()
+    NavScroll.CanvasSize = UDim2.new(
+        0,
+        0,
+        0,
+        NavLayout.AbsoluteContentSize.Y + 15
+    )
+end)
 
-PageArea.CanvasSize = UDim2.new(
-    0, 0, 0, PageLayout.AbsoluteContentSize.Y + 10
-)
+-- SEARCH NAVIGATION
+Search:GetPropertyChangedSignal("Text"):Connect(function()
 
-PageLayout:GetPropertyChangedSignal("Absolut
+    local query = string.lower(Search.Text)
+
+    for _, item in ipairs(NavButtons) do
+
+        local buttonName = string.lower(item.Name)
+
+        item.Button.Visible =
+            query == ""
+            or string.find(buttonName, query, 1, true) ~= nil
+    end
+
+    task.defer(function()
+        NavScroll.CanvasSize = UDim2.new(
+            0,
+            0,
+            0,
+            NavLayout.AbsoluteContentSize.Y + 15
+        )
+    end)
+end)
+
+-- HOME BUTTON
+HomeButton.Activated:Connect(function()
+    ShowPage("Trang chủ")
+end)
+
+-- MINIMIZE BUTTON
+MinButton.Activated:Connect(function()
+    Main.Visible = false
+end)
+
+-- CLOSE BUTTON
+CloseButton.Activated:Connect(function()
+    Main.Visible = false
+end)
+
+-- FLOATING LOGO DRAG
+local dragging = false
+local dragStart
+local startPosition
+local wasDragged = false
+
+LogoButton.InputBegan:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = true
+        wasDragged = false
+
+        dragStart = input.Position
+        startPosition = LogoButton.Position
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+
+    if not dragging then return end
+
+    if input.UserInputType == Enum.UserInputType.MouseMovement
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        local delta = input.Position - dragStart
+
+        if delta.Magnitude > 5 then
+            wasDragged = true
+        end
+
+        LogoButton.Position = UDim2.new(
+            startPosition.X.Scale,
+            startPosition.X.Offset + delta.X,
+            startPosition.Y.Scale,
+            startPosition.Y.Offset + delta.Y
+        )
+    end
+end)
+
+UIS.InputEnded:Connect(function(input)
+
+    if input.UserInputType == Enum.UserInputType.MouseButton1
+    or input.UserInputType == Enum.UserInputType.Touch then
+
+        dragging = false
+    end
+end)
+
+-- LOGO CLICK
+LogoButton.Activated:Connect(function()
+
+    if wasDragged then
+        wasDragged = false
+        return
+    end
+
+    Main.Visible = not Main.Visible
+
+    if Main.Visible then
+        ShowPage("Trang chủ")
+    end
+end)
+
+-- CLEANUP
+Gui.Destroying:Connect(function()
+
+    if FPSConnection then
+        FPSConnection:Disconnect()
+    end
+end)
+
+-- OPEN HOME PAGE
+ShowPage("Trang chủ")
+
+print("================================")
+print("NGUYENF4 V5.1 LOADED")
+print("BLACK GLASS EDITION")
+print("================================")
+
+--========================================================
+-- END OF NGUYENF4 V5.1
+--========================================================
